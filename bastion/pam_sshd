@@ -1,0 +1,6 @@
+# PAM configuration for sshd
+@include common-auth
+# Require Google Authenticator TOTP
+auth required pam_google_authenticator.so
+@include common-account
+@include common-session

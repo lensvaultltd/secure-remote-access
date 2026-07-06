@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Hardened Bastion Host
+  bastion:
+    build: ./bastion
+    ports:
+      - "2222:22"
+    networks:
+      - dmz_net
+      - secure_internal
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    restart: unless-stopped
+
+  # Zero Trust Identity Proxy
+  ztna-proxy:
+    build: ./ztna-proxy
+    ports:
+      - "443:443"
+    networks:
+      - dmz_net
+      - secure_internal
+
+  # Isolated Internal Application
+  internal-app:
+    build: ./internal-app
+    networks:
+      - secure_internal
+    # Notice: No ports exposed to the host machine. 
+    # Only accessible via bastion or ztna-proxy.
+
+networks:
+  dmz_net:
+    driver: bridge
+  secure_internal:
+    internal: true # Strictly internal network, no outbound internet access
